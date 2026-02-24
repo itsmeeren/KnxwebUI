@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KNX Dashboard — Havells ONE</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E3000F;
+    --red-dark: #b8000c;
+    --red-light: #ff1a27;
+    --red-pale: rgba(227,0,15,0.05);
+    --red-rgb: 227,0,15;
+    --white: #ffffff;
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --border: #e8e8ec;
+    --text: #1a1a1a;
+    --muted: #888899;
+    --online: #00b87a;
+    --offline: #E3000F;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  nav {
+    background: var(--red);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 16px rgba(227,0,15,0.25);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .nav-logo-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px;
+    padding: 6px 14px 6px 8px;
+    color: white; font-size: 13px; font-weight: 500;
+  }
+
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: white; color: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800;
+  }
+
+  .logout-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white; border-radius: 8px;
+    padding: 7px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  .hero {
+    padding: 36px 0 0;
+    display: flex; align-items: flex-start;
+    justify-content: space-between; flex-wrap: wrap; gap: 20px;
+  }
+
+  .hero-left h1 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .hero-left p { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+  .add-device-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--red); color: white; border: none;
+    border-radius: 999px; font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: 700; padding: 12px 24px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .add-device-btn:hover { background: var(--red-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(227,0,15,0.3); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px; margin-top: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+
+  .stat-card.red-card { background: var(--red); border-color: var(--red); }
+  .stat-card.red-card .stat-label { color: rgba(255,255,255,0.75); }
+  .stat-card.red-card .stat-val { color: white; }
+
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+  .stat-val { font-size: 28px; font-weight: 800; line-height: 1; }
+  .stat-val.green { color: var(--online); }
+  .stat-val.red-text { color: var(--offline); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-top: 36px; margin-bottom: 16px; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+
+  .device-card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 24px; position: relative;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    overflow: hidden;
+  }
+
+  .device-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: var(--red); opacity: 0; transition: opacity 0.2s;
+  }
+
+  .device-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); border-color: rgba(227,0,15,0.2); }
+  .device-card:hover::after { opacity: 1; }
+  .device-card.offline { border-color: #f0d0d0; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.95) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+
+  .device-icon {
+    width: 52px; height: 52px; background: var(--red-pale);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; border: 1px solid rgba(227,0,15,0.1);
+  }
+
+  .device-card.offline .device-icon { background: var(--bg); border-color: var(--border); }
+
+  .forget-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid transparent; background: none;
+    color: var(--muted); cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+
+  .forget-btn:hover { background: #fff0f1; border-color: rgba(227,0,15,0.2); color: var(--red); }
+
+  .device-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .device-type { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .device-room { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+
+  .status-row { display: flex; align-items: center; justify-content: space-between; }
+
+  .status-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+  }
+
+  .status-badge.online { background: rgba(0,184,122,0.1); color: var(--online); border: 1px solid rgba(0,184,122,0.2); }
+  .status-badge.offline { background: rgba(227,0,15,0.08); color: var(--offline); border: 1px solid rgba(227,0,15,0.15); }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .online .status-dot { background: var(--online); animation: blink 2s infinite; }
+  .offline .status-dot { background: var(--offline); }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .toggle { position: relative; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.3s; }
+  .toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.3s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .toggle input:checked + .toggle-slider { background: var(--red); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+  .toggle input:disabled + .toggle-slider { opacity: 0.4; cursor: not-allowed; }
+
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 80px 20px; }
+  .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; color: var(--muted); margin-bottom: 24px; font-weight: 300; }
+  .empty-state button { background: var(--red); color: white; border: none; border-radius: 999px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; padding: 12px 28px; cursor: pointer; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--white); border-radius: 24px; padding: 36px; width: 420px; max-width: 95vw; transform: scale(0.92) translateY(20px); transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); position: relative; }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-close { position: absolute; top: 20px; right: 20px; background: var(--bg); border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--border); }
+  .modal h3 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .modal h3 span { color: var(--red); }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; font-weight: 300; }
+  .modal-group { margin-bottom: 16px; }
+  .modal-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 7px; }
+  .modal-group input, .modal-group select { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; color: var(--text); padding: 12px 14px; outline: none; transition: border-color 0.2s; appearance: none; }
+  .modal-group input:focus, .modal-group select:focus { border-color: var(--red); background: white; }
+  .modal-preview { background: var(--red-pale); border: 1px solid rgba(227,0,15,0.15); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .modal-preview-icon { font-size: 28px; }
+  .modal-preview-name { font-weight: 700; font-size: 15px; }
+  .modal-preview-type { font-size: 12px; color: var(--muted); }
+  .modal-add-btn { width: 100%; background: var(--red); color: white; border: none; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .modal-add-btn:hover { background: var(--red-light); transform: translateY(-1px); }
+  .modal-add-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* CONFIRM */
+  .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box { background: white; border-radius: 20px; padding: 32px; max-width: 340px; width: 90%; text-align: center; transform: scale(0.9); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-icon { font-size: 40px; margin-bottom: 12px; }
+  .confirm-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .confirm-box p { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; font-weight: 300; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; padding: 12px; cursor: pointer; }
+  .btn-cancel:hover { background: var(--border); }
+  .btn-forget { flex: 1; background: var(--red); border: none; border-radius: 10px; color: white; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; }
+  .btn-forget:hover { background: var(--red-light); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: white; border-radius: 999px; padding: 12px 24px; font-size: 13px; font-weight: 500; z-index: 400; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); white-space: nowrap; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .loading-state { grid-column: 1/-1; text-align: center; padding: 60px; color: var(--muted); }
+  .loader { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--red); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) { .page { padding: 0 16px; } nav { padding: 0 16px; } }
+  
+  /* Dark mode overrides */
+  body.dark {
+    --bg: #0b0d10;
+    --surface: #0f1316;
+    --border: #1f2529;
+    --text: #e6eef6;
+    --muted: #9aa6b2;
+    /* keep the brand red identical to light mode */
+    --red: #E3000F;
+    --red-dark: #b8000c;
+    --red-light: #ff1a27;
+    /* use surface for 'white' references in dark mode */
+    --white: var(--surface);
+    /* slightly different pale red overlay for dark backgrounds */
+    --red-pale: rgba(227,0,15,0.06);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* Controls styling inside device cards */
+  .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
+  .device-card .toggle { transform: scale(1.05); }
+  .device-card input[type="range"] { -webkit-appearance:none; width:100%; height:8px; border-radius:8px; background: linear-gradient(90deg,var(--red) 0%, rgba(0,0,0,0.08) 100%); outline:none; }
+  .device-card input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--white); box-shadow:0 2px 6px rgba(0,0,0,0.12); border:3px solid var(--red); cursor:pointer; }
+  .device-card select { background: transparent; border:1px solid var(--border); padding:8px 10px; border-radius:10px; color:var(--text); transition:box-shadow .12s, border-color .12s; }
+  .device-card button { background: transparent; border: 1px solid var(--border); padding:8px 10px; border-radius:10px; cursor:pointer; color:var(--text); transition: background .12s, transform .06s, border-color .12s, box-shadow .12s; }
+  .device-card button:hover { background: var(--red-pale); border-color: rgba(227,0,15,0.14); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  .device-card .control-row { display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .device-card .control-value { font-weight:800; min-width:48px; text-align:center; }
+  .device-card .control-pill { padding:6px 10px; border-radius:999px; background: var(--red-pale); border:1px solid var(--border); }
+  /* Slightly stronger appearance for small +/- controls */
+  .device-card button { min-width:40px; padding:6px 10px; font-weight:700; }
+  /* Dark-mode tweaks to keep contrast while preserving brand red */
+  body.dark .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-color: var(--border); }
+  body.dark .device-card button { color: var(--text); border-color: rgba(255,255,255,0.04); }
+  body.dark .device-card button:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+  .logout-btn { font-size:13px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">⚡</div>
+    KNX Control
+  </div>
+  <div class="nav-right">
+    <button id="themeToggle" class="logout-btn" title="Toggle theme" onclick="toggleDarkMode()">🌙</button>
+    <div class="user-chip">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <span id="userName">User</span>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Device Dashboard</h1>
+      <p>Monitor and control your KNX-connected devices</p>
+    </div>
+    <button class="add-device-btn" onclick="openAddModal()">＋ Add Device</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card red-card">
+      <div class="stat-label">Total Devices</div>
+      <div class="stat-val" id="totalCount">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Online</div>
+      <div class="stat-val green" id="onlineCount">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Offline</div>
+      <div class="stat-val red-text" id="offlineCount">—</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">All Devices</div>
+  </div>
+  <div class="grid" id="deviceGrid">
+    <div class="loading-state"><div class="loader"></div><div>Loading devices...</div></div>
+  </div>
+</div>
+
+<!-- ADD DEVICE MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddModal()">✕</button>
+    <h3>Add <span>Device</span></h3>
+    <div class="modal-sub">Fill in details to add a new KNX device</div>
+    <div class="modal-group">
+      <label>Device Name</label>
+      <input type="text" id="newDeviceName" placeholder="e.g. Living Room Light" oninput="updateModalPreview()"/>
+    </div>
+    <div class="modal-group">
+      <label>Device Type</label>
+      <select id="newDeviceType" onchange="updateModalPreview()">
+        <option value="" disabled selected>Select device type</option>
+        <option value="Fan">🌀 Fan</option>
+        <option value="Light">💡 Light</option>
+        <option value="AC">❄️ Air Conditioner</option>
+        <option value="Fridge">🧊 Refrigerator</option>
+        <option value="Water Purifier">💧 Water Purifier</option>
+      </select>
+    </div>
+    <div class="modal-group">
+      <label>Room (Optional)</label>
+      <input type="text" id="newDeviceRoom" placeholder="e.g. Living Room, Bedroom..." oninput="updateModalPreview()"/>
+    </div>
+    <div class="modal-preview">
+      <div class="modal-preview-icon" id="mPreviewIcon">📦</div>
+      <div>
+        <div class="modal-preview-name" id="mPreviewName">Select a device type</div>
+        <div class="modal-preview-type" id="mPreviewType">—</div>
+      </div>
+    </div>
+    <button class="modal-add-btn" id="modalAddBtn" onclick="submitAddDevice()">Add Device</button>
+  </div>
+</div>
+
+<!-- FORGET CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <h3>Forget Device?</h3>
+    <p id="confirmMsg">Are you sure? This device will be removed.</p>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-forget" onclick="confirmForget()">Forget</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+  if (!API.isLoggedIn()) window.location.href = 'login.html';
+
+  const user = JSON.parse(localStorage.getItem('knx_user') || '{}');
+  document.getElementById('userName').textContent = user.name || user.email || 'User';
+  document.getElementById('userAvatar').textContent = (user.name || user.email || 'U')[0].toUpperCase();
+
+  async function handleLogout() { await API.logout(); window.location.href = 'login.html'; }
+
+  const ICONS = { 'Fan':'🌀','Light':'💡','AC':'❄️','Fridge':'🧊','Water Purifier':'💧' };
+
+  // Theme (dark mode) helpers
+  function initDarkMode() {
+    const dark = localStorage.getItem('knx_dark') === '1';
+    if (dark) {
+      document.body.classList.add('dark');
+      const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = '☀️';
+    } else {
+      document.body.classList.remove('dark');
+      const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = '🌙';
+    }
+  }
+
+  function toggleDarkMode() {
+    const isDark = document.body.classList.toggle('dark');
+    localStorage.setItem('knx_dark', isDark ? '1' : '0');
+    const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+  }
+
+  initDarkMode();
+
+  async function renderDashboard() {
+    const devices = await API.getDevices();
+    const online = devices.filter(d => d.status === 'Online').length;
+    document.getElementById('totalCount').textContent = devices.length;
+    document.getElementById('onlineCount').textContent = online;
+    document.getElementById('offlineCount').textContent = devices.length - online;
+
+    const grid = document.getElementById('deviceGrid');
+    if (devices.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📡</div><h3>No devices yet</h3><p>Click "Add Device" to get started.</p><button onclick="openAddModal()">＋ Add Device</button></div>`;
+      return;
+    }
+
+    function controlsFor(d) {
+      // safe access to state with defaults
+      const s = d.state || {};
+      const disabled = d.status === 'Offline' ? 'disabled' : '';
+
+      switch (d.type) {
+        case 'Light':
+          return `
+            <div style="margin-top:12px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <label class="toggle">
+                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
+                  <span class="toggle-slider"></span>
+                </label>
+                <div style="font-size:13px;font-weight:600">Power</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="range" min="0" max="100" value="${s.brightness ?? 70}" ${disabled} onchange="setBrightness(${d.id}, this.value)" oninput="updateLabel('brightness-${d.id}', this.value)" />
+                <div style="width:36px;text-align:right;font-weight:700"> <span id="brightness-${d.id}">${s.brightness ?? 70}</span>%</div>
+              </div>
+            </div>`;
+
+        case 'Fan':
+          return `
+            <div style="margin-top:12px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <label class="toggle">
+                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
+                  <span class="toggle-slider"></span>
+                </label>
+                <div style="font-size:13px;font-weight:600">Power</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="font-size:13px;color:var(--muted)">Speed</div>
+                <select ${disabled} onchange="setFanSpeed(${d.id}, this.value)">
+                  <option value="1" ${s.speed==1? 'selected':''}>1</option>
+                  <option value="2" ${s.speed==2? 'selected':''}>2</option>
+                  <option value="3" ${s.speed==3? 'selected':''}>3</option>
+                  <option value="4" ${s.speed==4? 'selected':''}>4</option>
+                </select>
+              </div>
+            </div>`;
+
+        case 'AC':
+          return `
+            <div style="margin-top:12px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <label class="toggle">
+                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
+                  <span class="toggle-slider"></span>
+                </label>
+                <div style="font-size:13px;font-weight:600">Power</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <button ${disabled} onclick="changeACTemp(${d.id}, -1)" style="padding:6px 10px;border-radius:8px">−</button>
+                <div style="font-weight:800"> <span id="ac-temp-${d.id}">${s.temperature ?? 24}</span>°C</div>
+                <button ${disabled} onclick="changeACTemp(${d.id}, 1)" style="padding:6px 10px;border-radius:8px">+</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <select ${disabled} onchange="setACMode(${d.id}, this.value)">
+                  <option value="Cool" ${s.mode==='Cool'? 'selected':''}>Cool</option>
+                  <option value="Heat" ${s.mode==='Heat'? 'selected':''}>Heat</option>
+                  <option value="Auto" ${s.mode==='Auto'? 'selected':''}>Auto</option>
+                  <option value="Dry" ${s.mode==='Dry'? 'selected':''}>Dry</option>
+                </select>
+              </div>
+            </div>`;
+
+        case 'Fridge':
+          return `
+            <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+              <button ${disabled} onclick="changeTemp(${d.id}, 'temperature', -1)" style="padding:6px 10px;border-radius:8px">−</button>
+              <div style="font-weight:800"> <span id="fridge-temp-${d.id}">${s.temperature ?? 4}</span>°C</div>
+              <button ${disabled} onclick="changeTemp(${d.id}, 'temperature', 1)" style="padding:6px 10px;border-radius:8px">+</button>
+            </div>`;
+
+        case 'Water Purifier':
+          return `
+            <div style="margin-top:12px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <label class="toggle">
+                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
+                  <span class="toggle-slider"></span>
+                </label>
+                <div style="font-size:13px;font-weight:600">Power</div>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Filter: <strong id="filter-${d.id}">${s.filterHealth ?? 80}</strong>%</div>
+            </div>`;
+
+        default:
+          return `
+            <div style="margin-top:12px">
+              <label class="toggle">
+                <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>`;
+      }
+    }
+
+    grid.innerHTML = devices.map((d, i) => `
+      <div class="device-card ${d.status==='Offline'?'offline':''}" style="animation-delay:${i*0.06}s">
+        <div class="card-header">
+          <div class="device-icon">${d.icon||ICONS[d.type]||'📦'}</div>
+          <button class="forget-btn" onclick="askForget(${d.id})" title="Forget device">✕</button>
+        </div>
+        <div class="device-name">${d.name}</div>
+        <div class="device-type">KNX · ${d.type}</div>
+        <div class="device-room">🏠 ${d.room||'Unassigned'}</div>
+        <div class="status-row">
+          <div class="status-badge ${d.status==='Online'?'online':'offline'}">
+            <div class="status-dot"></div>${d.status}
+          </div>
+        </div>
+        ${controlsFor(d)}
+      </div>`).join('');
+  }
+
+  // Generic helpers that call the mock backend and re-render
+  async function togglePower(deviceId, value) {
+    const res = await API.sendCommand(deviceId, 'power', !!value);
+    if (res.success) showToast(!!value ? '✅ Powered ON' : '⭕ Powered OFF');
+    renderDashboard();
+  }
+
+  async function setBrightness(deviceId, value) {
+    const res = await API.sendCommand(deviceId, 'brightness', Number(value));
+    if (res.success) showToast('✨ Brightness set');
+    renderDashboard();
+  }
+
+  async function setFanSpeed(deviceId, value) {
+    const res = await API.sendCommand(deviceId, 'speed', Number(value));
+    if (res.success) showToast('🌬️ Fan speed set');
+    renderDashboard();
+  }
+
+  async function changeACTemp(deviceId, delta) {
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    const d = devices.find(x => x.id === deviceId);
+    const current = (d && d.state && d.state.temperature) || 24;
+    const target = current + delta;
+    const res = await API.sendCommand(deviceId, 'temperature', target);
+    if (res.success) showToast('🌡️ Temperature updated');
+    renderDashboard();
+  }
+
+  async function setACMode(deviceId, mode) {
+    const res = await API.sendCommand(deviceId, 'mode', mode);
+    if (res.success) showToast('🔁 Mode updated');
+    renderDashboard();
+  }
+
+  async function changeTemp(deviceId, key, delta) {
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    const d = devices.find(x => x.id === deviceId);
+    const current = (d && d.state && d.state[key]) || 0;
+    const target = current + delta;
+    const res = await API.sendCommand(deviceId, key, target);
+    if (res.success) showToast('✅ Value updated');
+    renderDashboard();
+  }
+
+  function updateLabel(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+
+  async function submitAddDevice() {
+    const name = document.getElementById('newDeviceName').value.trim();
+    const type = document.getElementById('newDeviceType').value;
+    const room = document.getElementById('newDeviceRoom').value.trim();
+    if (!name) { showToast('⚠️ Enter a device name'); return; }
+    if (!type) { showToast('⚠️ Select a device type'); return; }
+    const btn = document.getElementById('modalAddBtn');
+    btn.disabled = true; btn.textContent = 'Adding...';
+    const result = await API.addDevice({ name, type, icon: ICONS[type], room });
+    btn.disabled = false; btn.textContent = 'Add Device';
+    if (result.success) { closeAddModal(); showToast('✅ Device added!'); renderDashboard(); }
+    else showToast('❌ Failed to add device');
+  }
+
+  function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+    ['newDeviceName','newDeviceType','newDeviceRoom'].forEach(id => document.getElementById(id).value = '');
+    updateModalPreview();
+  }
+
+  function updateModalPreview() {
+    const type = document.getElementById('newDeviceType').value;
+    const name = document.getElementById('newDeviceName').value;
+    const room = document.getElementById('newDeviceRoom').value;
+    document.getElementById('mPreviewIcon').textContent = ICONS[type]||'📦';
+    document.getElementById('mPreviewName').textContent = name||type||'Device name';
+    document.getElementById('mPreviewType').textContent = type?`KNX · ${type}${room?' · '+room:''}` : '—';
+  }
+
+  let pendingForgetId = null;
+
+  function askForget(id) {
+    pendingForgetId = id;
+    const devices = JSON.parse(localStorage.getItem('knx_devices')||'[]');
+    const d = devices.find(d => d.id === id);
+    if (d) document.getElementById('confirmMsg').textContent = `Remove "${d.name}" from your dashboard?`;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+
+  function closeConfirm() { pendingForgetId = null; document.getElementById('confirmOverlay').classList.remove('open'); }
+
+  async function confirmForget() {
+    if (!pendingForgetId) return;
+    await API.removeDevice(pendingForgetId);
+    closeConfirm(); showToast('🗑️ Device removed'); renderDashboard();
+  }
+
+  document.getElementById('addModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAddModal(); });
+  document.getElementById('confirmOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(); });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Keyboard handling: press Enter to submit Add Device modal or confirm Forget
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const addModal = document.getElementById('addModal');
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const active = document.activeElement;
+
+    // If add modal is open, submit when Enter is pressed while focused on its inputs
+    if (addModal && addModal.classList.contains('open')) {
+      // ignore Enter while focus is on buttons that should handle their own behaviour
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'BUTTON')) {
+        e.preventDefault();
+        submitAddDevice();
+      }
+      return;
+    }
+
+    // If confirm dialog is open, pressing Enter confirms
+    if (confirmOverlay && confirmOverlay.classList.contains('open')) {
+      e.preventDefault();
+      confirmForget();
+      return;
+    }
+
+    // For device controls: allow Enter to toggle focused checkbox or click focused button
+    if (active && active.closest && active.closest('.device-card')) {
+      if (active.type === 'checkbox') { e.preventDefault(); active.click(); }
+      else if (active.tagName === 'BUTTON') { e.preventDefault(); active.click(); }
+    }
+  });
+
+  renderDashboard();
+</script>
+</body>
+</html>

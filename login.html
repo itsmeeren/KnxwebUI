@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KNX Control — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E3000F;
+    --red-dark: #b8000c;
+    --red-light: #ff1a27;
+    --red-pale: #fff0f1;
+    --white: #ffffff;
+    --gray: #f5f5f7;
+    --text: #1a1a1a;
+    --muted: #888;
+    --border: #e0e0e0;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--gray);
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    flex: 1;
+    background: var(--red);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -200px; right: -200px;
+  }
+
+  .left-panel::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    bottom: -100px; left: -100px;
+  }
+
+  .brand {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--white);
+  }
+
+  .brand-logo {
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    backdrop-filter: blur(8px);
+  }
+
+  .brand-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 12px;
+  }
+
+  .brand-title {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .brand-sub {
+    font-size: 14px;
+    font-weight: 300;
+    opacity: 0.75;
+    line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .feature-list {
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .feature-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .feature-text { font-size: 13px; font-weight: 400; opacity: 0.9; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    width: 480px;
+    flex-shrink: 0;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 48px;
+  }
+
+  .form-header { width: 100%; margin-bottom: 36px; }
+
+  .form-header h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .form-header p { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+  .form { width: 100%; }
+
+  .input-group { margin-bottom: 18px; }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 7px;
+  }
+
+  .input-wrapper { position: relative; }
+
+  .input-wrapper input {
+    width: 100%;
+    background: var(--gray);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    padding: 13px 44px 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .input-wrapper input:focus {
+    border-color: var(--red);
+    background: var(--white);
+  }
+
+  .input-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .hint span { color: var(--red); font-weight: 500; }
+
+  .login-btn {
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .login-btn:hover {
+    background: var(--red-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(227,0,15,0.35);
+  }
+
+  .login-btn:active { transform: translateY(0); }
+
+  .login-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .api-key-section {
+    background: var(--red-pale);
+    border: 1px solid rgba(227,0,15,0.15);
+    border-radius: var(--radius);
+    padding: 16px;
+    width: 100%;
+  }
+
+  .api-key-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .api-key-input-wrap { position: relative; }
+
+  .api-key-input-wrap input {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid rgba(227,0,15,0.2);
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .api-key-input-wrap input:focus { border-color: var(--red); }
+  .api-key-input-wrap input::placeholder { color: #bbb; font-size: 12px; }
+
+  .api-note {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 7px;
+    line-height: 1.5;
+  }
+
+  .error-msg {
+    background: #fff0f1;
+    border: 1px solid rgba(227,0,15,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--red);
+    margin-top: 14px;
+    display: none;
+    font-weight: 500;
+  }
+
+  .footer-note {
+    margin-top: 32px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 800px) {
+    body { flex-direction: column; }
+    .left-panel { padding: 48px 24px; flex: none; }
+    .right-panel { width: 100%; padding: 40px 24px; }
+    .feature-list { display: none; }
+    .brand-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="brand">
+    <div class="brand-logo">⚡</div>
+    <div class="brand-name">Havells ONE · KNX</div>
+    <div class="brand-title">Smart Building<br/>Control</div>
+    <div class="brand-sub">Seamlessly control and monitor your KNX devices through Havells ONE platform.</div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">🏠</div>
+        <div class="feature-text">Manage all rooms and devices from one place</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📡</div>
+        <div class="feature-text">Real-time KNX device status and control</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-text">Integrated with Havells ONE App API</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-header">
+    <h2>Welcome back 👋</h2>
+    <p>Sign in to your Havells ONE account to continue</p>
+  </div>
+
+  <div class="form">
+    <div class="input-group">
+      <label>Username / Email</label>
+      <div class="input-wrapper">
+        <input type="text" id="username" placeholder="Enter your Havells account email" />
+        <span class="input-icon">👤</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <div class="input-wrapper">
+        <input type="password" id="password" placeholder="Enter your password" />
+        <span class="input-icon">🔒</span>
+      </div>
+      <div class="hint">Demo credentials: <span>demo</span> / <span>demo123</span></div>
+    </div>
+
+    <div class="divider">Havells API Key (Optional)</div>
+
+    <div class="api-key-section">
+      <div class="api-key-label">
+        🔑 Havells ONE API Key
+      </div>
+      <div class="api-key-input-wrap">
+        <input type="text" id="apiKey" placeholder="Paste your API key here (from Havells ONE app → Settings → API)" />
+      </div>
+      <div class="api-note">
+        This key will be used to fetch real device data and send commands via Havells ONE. Leave empty to use mock/demo data for now.
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg">❌ Invalid username or password. Please try again.</div>
+
+    <button class="login-btn" id="loginBtn" onclick="handleLogin()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnText">Sign In →</span>
+    </button>
+  </div>
+
+  <div class="footer-note">
+    By signing in, you agree to Havells ONE Terms of Service.<br/>
+    KNX Integration v1.0 — Demo Build
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  // Redirect if already logged in
+  if (API.isLoggedIn()) window.location.href = 'dashboard.html';
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  async function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const apiKey   = document.getElementById('apiKey').value.trim();
+    const btn      = document.getElementById('loginBtn');
+    const spinner  = document.getElementById('spinner');
+    const btnText  = document.getElementById('btnText');
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!username || !password) {
+      showError('Please enter your username and password.');
+      return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Signing in...';
+    errorMsg.style.display = 'none';
+
+    const result = await API.login(username, password);
+
+    if (result.success) {
+      // Save auth data
+      localStorage.setItem('knx_token', result.token);
+      localStorage.setItem('knx_user', JSON.stringify(result.user));
+
+      // TODO: When real Havells API is ready, save the API key like this:
+      //   localStorage.setItem('havells_api_key', apiKey);
+      //   Then in api.js, read this key and pass it in Authorization header
+      if (apiKey) localStorage.setItem('havells_api_key', apiKey);
+
+      window.location.href = 'dashboard.html';
+    } else {
+      showError('Invalid username or password. Please try again.');
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Sign In →';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>
