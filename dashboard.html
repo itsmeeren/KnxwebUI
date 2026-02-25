@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>KNX Dashboard — Havells ONE</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>if(localStorage.getItem('knx_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -12,8 +13,7 @@
     --red: #E3000F;
     --red-dark: #b8000c;
     --red-light: #ff1a27;
-    --red-pale: rgba(227,0,15,0.05);
-    --red-rgb: 227,0,15;
+    --red-pale: #fff5f5;
     --white: #ffffff;
     --bg: #f5f5f7;
     --surface: #ffffff;
@@ -23,6 +23,23 @@
     --online: #00b87a;
     --offline: #E3000F;
     --radius: 16px;
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  [data-theme="dark"] {
+    --red: #ff2233;
+    --red-dark: #E3000F;
+    --red-light: #ff4455;
+    --red-pale: #2a1015;
+    --white: #1a1a1f;
+    --bg: #111114;
+    --surface: #1e1e24;
+    --border: #2e2e38;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --online: #00d48a;
+    --offline: #ff2233;
+    --shadow: rgba(0,0,0,0.4);
   }
 
   body {
@@ -31,6 +48,7 @@
     color: var(--text);
     min-height: 100vh;
     padding-bottom: 60px;
+    transition: background 0.3s, color 0.3s;
   }
 
   nav {
@@ -76,7 +94,7 @@
 
   .user-avatar {
     width: 28px; height: 28px; border-radius: 50%;
-    background: var(--white); color: var(--red);
+    background: white; color: var(--red);
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: 800;
   }
@@ -92,6 +110,19 @@
   }
 
   .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* DARK MODE TOGGLE */
+  .theme-btn {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; cursor: pointer;
+    font-size: 17px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+    color: white;
+  }
+
+  .theme-btn:hover { background: rgba(255,255,255,0.22); transform: rotate(15deg); }
 
   .page { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
 
@@ -137,14 +168,15 @@
   .section-header { display: flex; align-items: center; justify-content: space-between; margin-top: 36px; margin-bottom: 16px; }
   .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
 
+  /* DEVICE CARD */
   .device-card {
     background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: 20px; padding: 24px; position: relative;
+    border-radius: 20px; padding: 22px; position: relative;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    overflow: hidden;
+    overflow: hidden; cursor: pointer;
   }
 
   .device-card::after {
@@ -153,39 +185,134 @@
     background: var(--red); opacity: 0; transition: opacity 0.2s;
   }
 
-  .device-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); border-color: rgba(227,0,15,0.2); }
+  .device-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px var(--shadow); border-color: rgba(227,0,15,0.2); }
   .device-card:hover::after { opacity: 1; }
-  .device-card.offline { border-color: #f0d0d0; }
+  .device-card.offline { border-color: rgba(227,0,15,0.25); }
+  .device-card.powered-off { opacity: 0.75; }
 
   @keyframes cardIn {
     from { opacity: 0; transform: scale(0.95) translateY(12px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 
   .device-icon {
     width: 52px; height: 52px; background: var(--red-pale);
     border-radius: 14px; display: flex; align-items: center; justify-content: center;
     font-size: 26px; border: 1px solid rgba(227,0,15,0.1);
+    transition: background 0.3s;
   }
 
-  .device-card.offline .device-icon { background: var(--bg); border-color: var(--border); }
+  .device-card.powered-off .device-icon { background: var(--bg); border-color: var(--border); filter: grayscale(0.5); }
+
+  .card-actions { display: flex; gap: 6px; align-items: center; }
 
   .forget-btn {
-    width: 32px; height: 32px; border-radius: 8px;
+    width: 30px; height: 30px; border-radius: 8px;
     border: 1px solid transparent; background: none;
+    color: var(--muted); cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+
+  .forget-btn:hover { background: rgba(227,0,15,0.08); border-color: rgba(227,0,15,0.2); color: var(--red); }
+
+  .power-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--bg);
     color: var(--muted); cursor: pointer; font-size: 14px;
     display: flex; align-items: center; justify-content: center; transition: all 0.2s;
   }
 
-  .forget-btn:hover { background: var(--red-pale); border-color: rgba(227,0,15,0.2); color: var(--red); }
+  .power-btn.on { background: rgba(0,184,122,0.12); border-color: rgba(0,184,122,0.3); color: var(--online); }
+  .power-btn.off { background: rgba(227,0,15,0.1); border-color: rgba(227,0,15,0.2); color: var(--red); }
 
-  .device-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
-  .device-type { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .device-room { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  .device-name { font-size: 16px; font-weight: 700; margin-bottom: 1px; }
+  .device-type { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .device-room { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
 
-  .status-row { display: flex; align-items: center; justify-content: space-between; }
+  /* INLINE CONTROLS ON CARD */
+  .card-controls { margin-bottom: 14px; }
+
+  .control-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .control-label { font-size: 11px; font-weight: 600; color: var(--muted); width: 70px; flex-shrink: 0; }
+  .control-val { font-size: 13px; font-weight: 700; color: var(--text); width: 36px; text-align: right; flex-shrink: 0; }
+
+  /* Slider */
+  .card-slider {
+    flex: 1; height: 4px;
+    -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 999px; outline: none; cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .card-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--red); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(227,0,15,0.4);
+    transition: transform 0.15s;
+  }
+
+  .card-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  /* Temp stepper */
+  .temp-stepper { display: flex; align-items: center; gap: 8px; flex: 1; }
+
+  .step-btn {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; color: var(--text);
+  }
+
+  .step-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+
+  .temp-display {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    flex: 1; text-align: center;
+    display: flex; align-items: baseline; justify-content: center; gap: 2px;
+  }
+
+  .temp-unit { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+  /* AC Mode chips */
+  .mode-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+
+  .mode-chip {
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: var(--bg); cursor: pointer;
+    transition: all 0.15s; color: var(--muted);
+  }
+
+  .mode-chip.active { background: var(--red); border-color: var(--red); color: white; }
+
+  /* Info rows for Fridge / Water Purifier */
+  .info-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: var(--muted); font-weight: 500; }
+  .info-val { font-weight: 700; color: var(--text); }
+  .info-val.good { color: var(--online); }
+  .info-val.warn { color: #f59e0b; }
+  .info-val.bad { color: var(--red); }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex; align-items: center; gap: 4px; background: var(--bg); border-radius: 10px;
+    padding: 4px; border: 1px solid var(--border); margin-bottom: 6px;
+  }
+  .filter-fill { height: 8px; border-radius: 6px; background: var(--online); transition: width 0.4s; }
+  .filter-track { flex: 1; height: 8px; background: var(--border); border-radius: 6px; overflow: hidden; }
+
+  .status-row { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
 
   .status-badge {
     display: flex; align-items: center; gap: 6px;
@@ -201,196 +328,264 @@
 
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-  .toggle { position: relative; width: 40px; height: 22px; }
-  .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.3s; }
-  .toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; background: var(--white); border-radius: 50%; top: 3px; left: 3px; transition: transform 0.3s; box-shadow: 0 1px 6px rgba(0,0,0,0.12); }
-  .toggle input:checked + .toggle-slider { background: var(--red); }
-  .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
-  .toggle input:disabled + .toggle-slider { opacity: 0.4; cursor: not-allowed; }
+  .expand-hint {
+    font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 4px;
+  }
 
-  .empty-state { grid-column: 1/-1; text-align: center; padding: 80px 20px; }
-  .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.4; }
-  .empty-state h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-  .empty-state p { font-size: 14px; color: var(--muted); margin-bottom: 24px; font-weight: 300; }
-  .empty-state button { background: var(--red); color: white; border: none; border-radius: 999px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; padding: 12px 28px; cursor: pointer; }
+  /* EMPTY / LOADING */
+  .loading-state {
+    grid-column: 1/-1; text-align: center; padding: 60px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    color: var(--muted); font-size: 14px;
+  }
 
-  /* MODAL */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
-  .modal { background: var(--white); border-radius: 24px; padding: 36px; width: 420px; max-width: 95vw; transform: scale(0.92) translateY(20px); transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); position: relative; }
-  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
-  .modal-close { position: absolute; top: 20px; right: 20px; background: var(--bg); border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
-  .modal-close:hover { background: var(--border); }
-  .modal h3 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .loader {
+    width: 32px; height: 32px; border: 3px solid var(--border);
+    border-top-color: var(--red); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    grid-column: 1/-1; text-align: center; padding: 80px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+
+  .empty-icon { font-size: 52px; margin-bottom: 8px; }
+  .empty-state h3 { font-size: 20px; font-weight: 700; }
+  .empty-state p { font-size: 14px; color: var(--muted); }
+  .empty-state button {
+    margin-top: 8px; background: var(--red); color: white; border: none;
+    border-radius: 999px; font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: 700; padding: 12px 28px; cursor: pointer;
+  }
+
+  /* MODALS */
+  .modal-overlay, .confirm-overlay, .control-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px); display: none;
+    align-items: center; justify-content: center; z-index: 100;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-overlay.open, .confirm-overlay.open, .control-overlay.open {
+    display: flex;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--surface); border-radius: 24px; padding: 36px;
+    width: 440px; max-width: calc(100vw - 40px);
+    position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--border); background: none;
+    cursor: pointer; font-size: 14px; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+
+  .modal h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
   .modal h3 span { color: var(--red); }
-  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; font-weight: 300; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
   .modal-group { margin-bottom: 16px; }
-  .modal-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 7px; }
-  .modal-group input, .modal-group select { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; color: var(--text); padding: 12px 14px; outline: none; transition: border-color 0.2s; appearance: none; }
-  .modal-group input:focus, .modal-group select:focus { border-color: var(--red); background: var(--white); }
-  .modal-preview { background: var(--red-pale); border: 1px solid rgba(227,0,15,0.15); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .modal-group label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 7px; }
+  .modal-group input, .modal-group select {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 12px; font-family: 'Poppins', sans-serif;
+    font-size: 14px; color: var(--text); padding: 12px 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .modal-group input:focus, .modal-group select:focus { border-color: var(--red); background: var(--surface); }
+
+  .modal-preview {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--red-pale); border: 1px solid rgba(227,0,15,0.12);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 20px;
+  }
+
   .modal-preview-icon { font-size: 28px; }
-  .modal-preview-name { font-weight: 700; font-size: 15px; }
-  .modal-preview-type { font-size: 12px; color: var(--muted); }
-  .modal-add-btn { width: 100%; background: var(--red); color: white; border: none; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .modal-preview-name { font-size: 15px; font-weight: 700; }
+  .modal-preview-type { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .modal-add-btn {
+    width: 100%; background: var(--red); color: white; border: none;
+    border-radius: 14px; font-family: 'Poppins', sans-serif;
+    font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
   .modal-add-btn:hover { background: var(--red-light); transform: translateY(-1px); }
   .modal-add-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
   /* CONFIRM */
-  .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-  .confirm-overlay.open { opacity: 1; pointer-events: all; }
-  .confirm-box { background: var(--white); border-radius: 20px; padding: 32px; max-width: 340px; width: 90%; text-align: center; transform: scale(0.9); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); }
-  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-box {
+    background: var(--surface); border-radius: 20px; padding: 32px;
+    width: 360px; max-width: calc(100vw - 40px);
+    text-align: center; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   .confirm-icon { font-size: 40px; margin-bottom: 12px; }
-  .confirm-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
-  .confirm-box p { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; font-weight: 300; }
+  .confirm-box h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  .confirm-box p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
   .confirm-btns { display: flex; gap: 10px; }
-  .btn-cancel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; padding: 12px; cursor: pointer; }
-  .btn-cancel:hover { background: var(--border); }
-  .btn-forget { flex: 1; background: var(--red); border: none; border-radius: 10px; color: white; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; }
-  .btn-forget:hover { background: var(--red-light); }
+  .btn-cancel { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-forget { flex: 1; padding: 12px; border-radius: 12px; border: none; background: var(--red); color: white; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  /* CONTROL PANEL */
+  .control-panel {
+    background: var(--surface); border-radius: 28px; padding: 36px;
+    width: 480px; max-width: calc(100vw - 32px);
+    position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 90vh; overflow-y: auto;
+  }
+
+  .cp-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+  .cp-icon { width: 64px; height: 64px; background: var(--red-pale); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 32px; border: 1px solid rgba(227,0,15,0.1); }
+  .cp-info { flex: 1; margin-left: 16px; }
+  .cp-name { font-size: 22px; font-weight: 800; }
+  .cp-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .cp-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: none; cursor: pointer; font-size: 16px; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+  .cp-close:hover { background: var(--bg); }
+
+  .cp-section { margin-bottom: 24px; }
+  .cp-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+
+  /* Power toggle in panel */
+  .cp-power-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px;
+  }
+
+  .cp-power-label { font-size: 15px; font-weight: 600; }
+  .cp-power-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .big-toggle { position: relative; width: 56px; height: 30px; }
+  .big-toggle input { opacity: 0; width: 0; height: 0; }
+  .big-toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.3s; }
+  .big-toggle-slider::before { content: ''; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+  .big-toggle input:checked + .big-toggle-slider { background: var(--online); }
+  .big-toggle input:checked + .big-toggle-slider::before { transform: translateX(26px); }
+
+  /* Sliders in panel */
+  .cp-slider-row { margin-bottom: 18px; }
+  .cp-slider-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cp-slider-label { font-size: 13px; font-weight: 600; }
+  .cp-slider-val { font-size: 20px; font-weight: 800; color: var(--red); }
+  .cp-slider-unit { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+  .full-slider {
+    width: 100%; height: 6px;
+    -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 999px; outline: none; cursor: pointer;
+  }
+
+  .full-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--red); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(227,0,15,0.4);
+    border: 2px solid var(--surface);
+  }
+
+  /* Temp control in panel */
+  .cp-temp-control {
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    background: var(--bg); border-radius: 18px; padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .cp-step-btn {
+    width: 48px; height: 48px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 24px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; color: var(--text);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+
+  .cp-step-btn:hover { background: var(--red); border-color: var(--red); color: white; transform: scale(1.08); }
+
+  .cp-temp-big { font-size: 56px; font-weight: 800; color: var(--text); line-height: 1; }
+  .cp-temp-big span { font-size: 24px; color: var(--muted); font-weight: 500; }
+
+  /* Mode row in panel */
+  .cp-mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cp-mode-chip {
+    padding: 10px 6px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    font-size: 12px; font-weight: 600; text-align: center; cursor: pointer;
+    transition: all 0.15s; color: var(--muted);
+  }
+  .cp-mode-chip .mode-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+  .cp-mode-chip.active { background: var(--red); border-color: var(--red); color: white; }
+
+  /* Fan speed in panel */
+  .cp-speed-row { display: flex; gap: 8px; }
+  .cp-speed-btn {
+    flex: 1; padding: 12px 6px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    transition: all 0.15s; color: var(--muted);
+  }
+  .cp-speed-btn.active { background: var(--red); border-color: var(--red); color: white; }
+
+  /* Filter health bar in panel */
+  .cp-filter-track {
+    height: 12px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 8px;
+  }
+
+  .cp-filter-fill {
+    height: 100%; border-radius: 999px; transition: width 0.5s;
+  }
+
+  .cp-filter-fill.good { background: var(--online); }
+  .cp-filter-fill.warn { background: #f59e0b; }
+  .cp-filter-fill.bad { background: var(--red); }
+
+  .cp-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cp-info-chip {
+    background: var(--bg); border-radius: 12px; padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .cp-info-chip-label { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .cp-info-chip-val { font-size: 18px; font-weight: 800; }
+  .cp-info-chip-val.good { color: var(--online); }
+  .cp-info-chip-val.warn { color: #f59e0b; }
+  .cp-info-chip-val.bad { color: var(--red); }
 
   /* TOAST */
-  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: white; border-radius: 999px; padding: 12px 24px; font-size: 13px; font-weight: 500; z-index: 400; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); white-space: nowrap; pointer-events: none; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-
-  .loading-state { grid-column: 1/-1; text-align: center; padding: 60px; color: var(--muted); }
-  .loader { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--red); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  @media (max-width: 600px) { .page { padding: 0 16px; } nav { padding: 0 16px; } }
-  
-  /* Dark mode overrides */
-  body.dark {
-    --bg: #0b0d10;
-    --surface: #0f1316;
-    --border: #1f2529;
-    --text: #e6eef6;
-    --muted: #9aa6b2;
-    /* keep the brand red identical to light mode */
-    --red: #E3000F;
-    --red-dark: #b8000c;
-    --red-light: #ff1a27;
-    /* use surface for 'white' references in dark mode */
-    --white: var(--surface);
-    /* slightly different pale red overlay for dark backgrounds */
-    --red-pale: rgba(227,0,15,0.06);
-    background: var(--bg);
-    color: var(--text);
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); border-radius: 999px;
+    padding: 12px 24px; font-size: 14px; font-weight: 500;
+    opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 200;
+    white-space: nowrap;
+    border: 1px solid var(--border);
   }
 
-  /* Ensure form controls and small surfaces use the dark surface value */
-  body.dark input,
-  body.dark select,
-  body.dark textarea,
-  body.dark button {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* Device cards use the dark surface (not literal white/transparent overlays) */
-  body.dark .device-card {
-    background: var(--surface);
-    border-color: var(--border);
-  }
+  /* Dark mode select option fix */
+  select option { background: var(--surface); color: var(--text); }
 
-  /* Range thumb and toggle knob: ensure contrast on dark backgrounds */
-  body.dark .device-card input[type="range"]::-webkit-slider-thumb {
-    background: var(--surface);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-    border: 3px solid var(--red);
+  @media (max-width: 600px) {
+    .page { padding: 0 16px; }
+    nav { padding: 0 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .cp-mode-grid { grid-template-columns: repeat(2, 1fr); }
   }
-
-  body.dark .toggle-slider::before {
-    background: var(--surface);
-    box-shadow: 0 1px 6px rgba(0,0,0,0.6);
-  }
-
-  /* Modal, confirm and preview areas should use surface explicitly */
-  body.dark .modal,
-  body.dark .confirm-box,
-  body.dark .modal-preview {
-    background: var(--white);
-    color: var(--text);
-  }
-
-  /* Controls styling inside device cards */
-  .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
-  .device-card .toggle { transform: scale(1.05); }
-  .device-card input[type="range"] { -webkit-appearance:none; width:100%; height:8px; border-radius:8px; background: linear-gradient(90deg,var(--red) 0%, rgba(0,0,0,0.08) 100%); outline:none; }
-  .device-card input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--white); box-shadow:0 2px 6px rgba(0,0,0,0.12); border:3px solid var(--red); cursor:pointer; }
-  .device-card select { background: var(--surface); border:1px solid var(--border); padding:8px 10px; border-radius:10px; color:var(--text); transition:box-shadow .12s, border-color .12s; appearance: none; -webkit-appearance: none; }
-  .device-card button { background: transparent; border: 1px solid var(--border); padding:8px 10px; border-radius:10px; cursor:pointer; color:var(--text); transition: background .12s, transform .06s, border-color .12s, box-shadow .12s; }
-  .device-card button:hover { background: var(--red-pale); border-color: rgba(227,0,15,0.14); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
-  .device-card .control-row { display:flex; align-items:center; gap:10px; margin-top:12px; }
-  .device-card .control-value { font-weight:800; min-width:48px; text-align:center; }
-  .device-card .control-pill { padding:6px 10px; border-radius:999px; background: var(--red-pale); border:1px solid var(--border); }
-  /* Slightly stronger appearance for small +/- controls */
-  .device-card button { min-width:40px; padding:6px 10px; font-weight:700; }
-  /* Ensure dynamic numeric/value elements are visible in dark mode */
-  .device-card .control-value,
-  .device-card span[id^="ac-temp-"],
-  .device-card span[id^="fridge-temp-"],
-  .device-card span[id^="brightness-"],
-  .device-card strong[id^="filter-"] {
-    color: var(--text);
-    background: transparent;
-  }
-  /* Make small +/- buttons match theme and not appear pure white */
-  .device-card button { background: transparent; }
-  .device-card button:disabled { opacity: 0.45; }
-  /* Dark-mode tweaks to keep contrast while preserving brand red */
-  body.dark .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-color: var(--border); }
-  body.dark .device-card button { color: var(--text) !important; border-color: rgba(255,255,255,0.04) !important; background: var(--surface) !important; }
-  body.dark .device-card button:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
-
-  /* Strong overrides for any remaining white text/background in device cards */
-  .device-card span[id^="ac-temp-"],
-  .device-card span[id^="fridge-temp-"],
-  .device-card span[id^="brightness-"],
-  .device-card strong[id^="filter-"],
-  .device-card .control-value,
-  .device-card .modal-preview-name,
-  .device-card .modal-preview-type,
-  .device-card .device-name,
-  .device-card .device-type,
-  .device-card .device-room {
-    color: var(--text) !important;
-    background: transparent !important;
-  }
-
-  /* Make select options readable */
-  .device-card select, .device-card select option {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-  }
-  /* Force all interactive controls inside device cards to use the theme surface/text
-     so changing settings doesn't show an out-of-place white box in dark mode. */
-  .device-card input,
-  .device-card select,
-  .device-card textarea,
-  .device-card button,
-  .device-card option,
-  .device-card .toggle-slider,
-  .device-card .toggle-slider::before,
-  .device-card .modal-preview,
-  .device-card .control-pill {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-  }
-
-  /* Very specific: some inline-styled small buttons (±) render white on some browsers.
-     Make them blend with theme and keep contrast. */
-  .device-card > .control-row button,
-  .device-card button[onclick] {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-  }
-  .logout-btn { font-size:13px; }
 </style>
 </head>
 <body>
@@ -401,11 +596,11 @@
     KNX Control
   </div>
   <div class="nav-right">
-    <button id="themeToggle" class="logout-btn" title="Toggle theme" onclick="toggleDarkMode()">🌙</button>
     <div class="user-chip">
       <div class="user-avatar" id="userAvatar">U</div>
       <span id="userName">User</span>
     </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
     <button class="logout-btn" onclick="handleLogout()">Logout</button>
   </div>
 </nav>
@@ -450,7 +645,7 @@
     <div class="modal-sub">Fill in details to add a new KNX device</div>
     <div class="modal-group">
       <label>Device Name</label>
-      <input type="text" id="newDeviceName" placeholder="e.g. Living Room Light" oninput="updateModalPreview()"/>
+      <input type="text" id="newDeviceName" placeholder="e.g. Karthik's Fan" oninput="updateModalPreview()"/>
     </div>
     <div class="modal-group">
       <label>Device Type</label>
@@ -491,11 +686,45 @@
   </div>
 </div>
 
+<!-- DEVICE CONTROL PANEL -->
+<div class="control-overlay" id="controlOverlay">
+  <div class="control-panel" id="controlPanel">
+    <!-- Dynamically generated -->
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="api.js"></script>
 <script>
   if (!API.isLoggedIn()) window.location.href = 'login.html';
+
+  // ===========================
+  // DARK MODE
+  // ===========================
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+
+  function applyTheme(dark) {
+    if (dark) {
+      html.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️';
+      themeBtn.title = 'Switch to light mode';
+    } else {
+      html.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙';
+      themeBtn.title = 'Switch to dark mode';
+    }
+  }
+
+  function toggleTheme() {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    localStorage.setItem('knx_theme', isDark ? 'light' : 'dark');
+    applyTheme(!isDark);
+  }
+
+  // Apply saved theme immediately
+  applyTheme(localStorage.getItem('knx_theme') === 'dark');
 
   const user = JSON.parse(localStorage.getItem('knx_user') || '{}');
   document.getElementById('userName').textContent = user.name || user.email || 'User';
@@ -504,26 +733,16 @@
   async function handleLogout() { await API.logout(); window.location.href = 'login.html'; }
 
   const ICONS = { 'Fan':'🌀','Light':'💡','AC':'❄️','Fridge':'🧊','Water Purifier':'💧' };
+  const AC_MODES = [
+    { key: 'Cool', emoji: '❄️', label: 'Cool' },
+    { key: 'Heat', emoji: '🔥', label: 'Heat' },
+    { key: 'Fan',  emoji: '💨', label: 'Fan' },
+    { key: 'Auto', emoji: '🔄', label: 'Auto' },
+  ];
 
-  // Theme (dark mode) helpers
-  function initDarkMode() {
-    const dark = localStorage.getItem('knx_dark') === '1';
-    if (dark) {
-      document.body.classList.add('dark');
-      const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = '☀️';
-    } else {
-      document.body.classList.remove('dark');
-      const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = '🌙';
-    }
-  }
-
-  function toggleDarkMode() {
-    const isDark = document.body.classList.toggle('dark');
-    localStorage.setItem('knx_dark', isDark ? '1' : '0');
-    const btn = document.getElementById('themeToggle'); if (btn) btn.textContent = isDark ? '☀️' : '🌙';
-  }
-
-  initDarkMode();
+  // ===========================
+  // RENDER DASHBOARD
+  // ===========================
 
   async function renderDashboard() {
     const devices = await API.getDevices();
@@ -538,170 +757,464 @@
       return;
     }
 
-    function controlsFor(d) {
-      // safe access to state with defaults
-      const s = d.state || {};
-      const disabled = d.status === 'Offline' ? 'disabled' : '';
+    grid.innerHTML = devices.map((d, i) => renderCard(d, i)).join('');
+  }
 
-      switch (d.type) {
-        case 'Light':
-          return `
-            <div style="margin-top:12px">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <label class="toggle">
-                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
-                  <span class="toggle-slider"></span>
-                </label>
-                <div style="font-size:13px;font-weight:600">Power</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:10px">
-                <input type="range" min="0" max="100" value="${s.brightness ?? 70}" ${disabled} onchange="setBrightness(${d.id}, this.value)" oninput="updateLabel('brightness-${d.id}', this.value)" />
-                <div style="width:36px;text-align:right;font-weight:700"> <span id="brightness-${d.id}">${s.brightness ?? 70}</span>%</div>
-              </div>
-            </div>`;
+  function renderCard(d, i) {
+    const isOnline = d.status === 'Online';
+    const isPowered = d.state && d.state.power !== false;
+    const icon = d.icon || ICONS[d.type] || '📦';
 
-        case 'Fan':
-          return `
-            <div style="margin-top:12px">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <label class="toggle">
-                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
-                  <span class="toggle-slider"></span>
-                </label>
-                <div style="font-size:13px;font-weight:600">Power</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px">
-                <div style="font-size:13px;color:var(--muted)">Speed</div>
-                <select ${disabled} onchange="setFanSpeed(${d.id}, this.value)">
-                  <option value="1" ${s.speed==1? 'selected':''}>1</option>
-                  <option value="2" ${s.speed==2? 'selected':''}>2</option>
-                  <option value="3" ${s.speed==3? 'selected':''}>3</option>
-                  <option value="4" ${s.speed==4? 'selected':''}>4</option>
-                </select>
-              </div>
-            </div>`;
+    let controls = '';
 
-        case 'AC':
-          return `
-            <div style="margin-top:12px">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <label class="toggle">
-                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
-                  <span class="toggle-slider"></span>
-                </label>
-                <div style="font-size:13px;font-weight:600">Power</div>
+    if (isOnline && isPowered) {
+      if (d.type === 'Light') {
+        const br = d.state?.brightness ?? 70;
+        controls = `
+          <div class="card-controls">
+            <div class="control-row">
+              <div class="control-label">Brightness</div>
+              <input type="range" class="card-slider" min="10" max="100" value="${br}"
+                oninput="quickCmd(${d.id},'brightness',+this.value); this.nextElementSibling.textContent=this.value+'%'"
+                onclick="event.stopPropagation()"/>
+              <div class="control-val">${br}%</div>
+            </div>
+          </div>`;
+      } else if (d.type === 'Fan') {
+        const sp = d.state?.speed ?? 3;
+        controls = `
+          <div class="card-controls">
+            <div class="control-row">
+              <div class="control-label">Speed</div>
+              <input type="range" class="card-slider" min="1" max="5" value="${sp}"
+                oninput="quickCmd(${d.id},'speed',+this.value); this.nextElementSibling.textContent='Spd '+this.value"
+                onclick="event.stopPropagation()"/>
+              <div class="control-val">Spd ${sp}</div>
+            </div>
+          </div>`;
+      } else if (d.type === 'AC') {
+        const temp = d.state?.temperature ?? 24;
+        const mode = d.state?.mode ?? 'Cool';
+        controls = `
+          <div class="card-controls">
+            <div class="control-row">
+              <div class="control-label">Temp</div>
+              <div class="temp-stepper">
+                <button class="step-btn" onclick="event.stopPropagation();stepTemp(${d.id},-1)">−</button>
+                <div class="temp-display" id="cardTemp_${d.id}">${temp}<span class="temp-unit">°C</span></div>
+                <button class="step-btn" onclick="event.stopPropagation();stepTemp(${d.id},+1)">+</button>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-                <button ${disabled} onclick="changeACTemp(${d.id}, -1)" style="padding:6px 10px;border-radius:8px">−</button>
-                <div style="font-weight:800"> <span id="ac-temp-${d.id}">${s.temperature ?? 24}</span>°C</div>
-                <button ${disabled} onclick="changeACTemp(${d.id}, 1)" style="padding:6px 10px;border-radius:8px">+</button>
+            </div>
+            <div class="control-row">
+              <div class="control-label">Mode</div>
+              <div class="mode-chips">
+                ${AC_MODES.map(m=>`<div class="mode-chip ${m.key===mode?'active':''}" onclick="event.stopPropagation();setACMode(${d.id},'${m.key}',this)">${m.emoji} ${m.label}</div>`).join('')}
               </div>
-              <div style="display:flex;align-items:center;gap:8px">
-                <select ${disabled} onchange="setACMode(${d.id}, this.value)">
-                  <option value="Cool" ${s.mode==='Cool'? 'selected':''}>Cool</option>
-                  <option value="Heat" ${s.mode==='Heat'? 'selected':''}>Heat</option>
-                  <option value="Auto" ${s.mode==='Auto'? 'selected':''}>Auto</option>
-                  <option value="Dry" ${s.mode==='Dry'? 'selected':''}>Dry</option>
-                </select>
-              </div>
-            </div>`;
-
-        case 'Fridge':
-          return `
-            <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
-              <button ${disabled} onclick="changeTemp(${d.id}, 'temperature', -1)" style="padding:6px 10px;border-radius:8px">−</button>
-              <div style="font-weight:800"> <span id="fridge-temp-${d.id}">${s.temperature ?? 4}</span>°C</div>
-              <button ${disabled} onclick="changeTemp(${d.id}, 'temperature', 1)" style="padding:6px 10px;border-radius:8px">+</button>
-            </div>`;
-
-        case 'Water Purifier':
-          return `
-            <div style="margin-top:12px">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <label class="toggle">
-                  <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
-                  <span class="toggle-slider"></span>
-                </label>
-                <div style="font-size:13px;font-weight:600">Power</div>
-              </div>
-              <div style="font-size:13px;color:var(--muted)">Filter: <strong id="filter-${d.id}">${s.filterHealth ?? 80}</strong>%</div>
-            </div>`;
-
-        default:
-          return `
-            <div style="margin-top:12px">
-              <label class="toggle">
-                <input type="checkbox" ${s.power? 'checked':''} ${disabled} onchange="togglePower(${d.id}, this.checked)"/>
-                <span class="toggle-slider"></span>
-              </label>
-            </div>`;
+            </div>
+          </div>`;
+      } else if (d.type === 'Fridge') {
+        const temp = d.state?.temperature ?? 4;
+        controls = `
+          <div class="card-controls">
+            <div class="info-row">
+              <span class="info-key">Temp</span>
+              <span class="info-val">${temp}°C</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Status</span>
+              <span class="info-val good">Running</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Door</span>
+              <span class="info-val good">Closed</span>
+            </div>
+          </div>`;
+      } else if (d.type === 'Water Purifier') {
+        const fh = d.state?.filterHealth ?? 80;
+        const fClass = fh > 60 ? 'good' : fh > 30 ? 'warn' : 'bad';
+        controls = `
+          <div class="card-controls">
+            <div class="info-row">
+              <span class="info-key">Filter Health</span>
+              <span class="info-val ${fClass}">${fh}%</span>
+            </div>
+            <div class="filter-bar">
+              <div class="filter-track"><div class="filter-fill" style="width:${fh}%;background:${fh>60?'var(--online)':fh>30?'#f59e0b':'var(--red)'}"></div></div>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Purifying</span>
+              <span class="info-val good">Active</span>
+            </div>
+          </div>`;
       }
     }
 
-    grid.innerHTML = devices.map((d, i) => `
-      <div class="device-card ${d.status==='Offline'?'offline':''}" style="animation-delay:${i*0.06}s">
+    return `
+      <div class="device-card ${isOnline?'':'offline'} ${isPowered?'':'powered-off'}"
+        style="animation-delay:${i*0.06}s"
+        onclick="openControlPanel(${d.id})">
         <div class="card-header">
-          <div class="device-icon">${d.icon||ICONS[d.type]||'📦'}</div>
-          <button class="forget-btn" onclick="askForget(${d.id})" title="Forget device">✕</button>
+          <div class="device-icon">${icon}</div>
+          <div class="card-actions">
+            ${isOnline && d.type !== 'Fridge' ? `
+              <button class="power-btn ${isPowered?'on':'off'}"
+                onclick="event.stopPropagation();togglePower(${d.id},${!isPowered})"
+                title="${isPowered?'Turn Off':'Turn On'}">⏻</button>` : ''}
+            <button class="forget-btn" onclick="event.stopPropagation();askForget(${d.id})" title="Forget">✕</button>
+          </div>
         </div>
         <div class="device-name">${d.name}</div>
         <div class="device-type">KNX · ${d.type}</div>
-        <div class="device-room">🏠 ${d.room||'Unassigned'}</div>
+        <div class="device-room">🏠 ${d.room || 'Unassigned'}</div>
+        ${controls}
         <div class="status-row">
-          <div class="status-badge ${d.status==='Online'?'online':'offline'}">
+          <div class="status-badge ${isOnline?'online':'offline'}">
             <div class="status-dot"></div>${d.status}
           </div>
+          <div class="expand-hint">Tap for details ›</div>
         </div>
-        ${controlsFor(d)}
-      </div>`).join('');
+      </div>`;
   }
 
-  // Generic helpers that call the mock backend and re-render
-  async function togglePower(deviceId, value) {
-    const res = await API.sendCommand(deviceId, 'power', !!value);
-    if (res.success) showToast(!!value ? '✅ Powered ON' : '⭕ Powered OFF');
+  // ===========================
+  // QUICK CARD COMMANDS
+  // ===========================
+
+  async function quickCmd(deviceId, key, value) {
+    await API.sendCommand(deviceId, key, value);
+  }
+
+  async function togglePower(deviceId, on) {
+    await API.sendCommand(deviceId, 'power', on);
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    showToast(on ? '✅ Turned ON' : '⭕ Turned OFF');
     renderDashboard();
   }
 
-  async function setBrightness(deviceId, value) {
-    const res = await API.sendCommand(deviceId, 'brightness', Number(value));
-    if (res.success) showToast('✨ Brightness set');
+  function getCardTemp(deviceId) {
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    return devices.find(d => d.id === deviceId)?.state?.temperature ?? 24;
+  }
+
+  async function stepTemp(deviceId, delta) {
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    const dev = devices.find(d => d.id === deviceId);
+    if (!dev) return;
+    let t = (dev.state?.temperature ?? 24) + delta;
+    t = Math.min(30, Math.max(16, t));
+    await API.sendCommand(deviceId, 'temperature', t);
+    const el = document.getElementById('cardTemp_' + deviceId);
+    if (el) el.innerHTML = t + '<span class="temp-unit">°C</span>';
+    showToast('🌡️ Set to ' + t + '°C');
+  }
+
+  async function setACMode(deviceId, mode, el) {
+    await API.sendCommand(deviceId, 'mode', mode);
+    el.closest('.mode-chips').querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    showToast('❄️ Mode: ' + mode);
+  }
+
+  // ===========================
+  // CONTROL PANEL (FULL)
+  // ===========================
+
+  let cpDeviceId = null;
+
+  async function openControlPanel(deviceId) {
+    const devices = await API.getDevices();
+    const d = devices.find(x => x.id === deviceId);
+    if (!d) return;
+    cpDeviceId = deviceId;
+    const panel = document.getElementById('controlPanel');
+    panel.innerHTML = buildControlPanel(d);
+    document.getElementById('controlOverlay').classList.add('open');
+  }
+
+  function closeControlPanel() {
+    document.getElementById('controlOverlay').classList.remove('open');
+    cpDeviceId = null;
     renderDashboard();
   }
 
-  async function setFanSpeed(deviceId, value) {
-    const res = await API.sendCommand(deviceId, 'speed', Number(value));
-    if (res.success) showToast('🌬️ Fan speed set');
-    renderDashboard();
+  function buildControlPanel(d) {
+    const isOnline = d.status === 'Online';
+    const isPowered = d.state?.power !== false;
+    const icon = d.icon || ICONS[d.type] || '📦';
+
+    let body = '';
+
+    // Power Row
+    if (d.type !== 'Fridge') {
+      body += `
+        <div class="cp-power-row">
+          <div>
+            <div class="cp-power-label">Power</div>
+            <div class="cp-power-sub">${isPowered ? 'Device is ON' : 'Device is OFF'}</div>
+          </div>
+          <label class="big-toggle">
+            <input type="checkbox" ${isPowered?'checked':''} onchange="cpTogglePower(${d.id}, this.checked)"/>
+            <div class="big-toggle-slider"></div>
+          </label>
+        </div>`;
+    }
+
+    if (d.type === 'Light') {
+      const br = d.state?.brightness ?? 70;
+      body += `
+        <div class="cp-section">
+          <div class="cp-section-title">Brightness</div>
+          <div class="cp-slider-row">
+            <div class="cp-slider-top">
+              <div class="cp-slider-label">💡 Brightness Level</div>
+              <div><span class="cp-slider-val" id="cpBrVal">${br}</span><span class="cp-slider-unit">%</span></div>
+            </div>
+            <input type="range" class="full-slider" min="10" max="100" value="${br}" id="cpBrSlider"
+              oninput="cpCmd(${d.id},'brightness',+this.value); document.getElementById('cpBrVal').textContent=this.value"/>
+          </div>
+        </div>`;
+    } else if (d.type === 'Fan') {
+      const sp = d.state?.speed ?? 3;
+      body += `
+        <div class="cp-section">
+          <div class="cp-section-title">Speed</div>
+          <div class="cp-slider-row">
+            <div class="cp-slider-top">
+              <div class="cp-slider-label">🌀 Fan Speed</div>
+              <div><span class="cp-slider-val" id="cpSpVal">${sp}</span><span class="cp-slider-unit">/ 5</span></div>
+            </div>
+            <input type="range" class="full-slider" min="1" max="5" value="${sp}" id="cpSpSlider"
+              oninput="cpCmd(${d.id},'speed',+this.value); document.getElementById('cpSpVal').textContent=this.value"/>
+          </div>
+          <div class="cp-section-title" style="margin-top:20px">Quick Presets</div>
+          <div class="cp-speed-row">
+            ${[1,2,3,4,5].map(s => `
+              <button class="cp-speed-btn ${sp===s?'active':''}" id="cpSpdBtn_${s}"
+                onclick="cpSetSpeed(${d.id},${s})">
+                Spd ${s}
+              </button>`).join('')}
+          </div>
+        </div>`;
+    } else if (d.type === 'AC') {
+      const temp = d.state?.temperature ?? 24;
+      const mode = d.state?.mode ?? 'Cool';
+      body += `
+        <div class="cp-section">
+          <div class="cp-section-title">Temperature</div>
+          <div class="cp-temp-control">
+            <button class="cp-step-btn" onclick="cpStepTemp(${d.id},-1)">−</button>
+            <div class="cp-temp-big" id="cpTempBig">${temp}<span>°C</span></div>
+            <button class="cp-step-btn" onclick="cpStepTemp(${d.id},+1)">+</button>
+          </div>
+        </div>
+        <div class="cp-section">
+          <div class="cp-section-title">Mode</div>
+          <div class="cp-mode-grid">
+            ${AC_MODES.map(m=>`
+              <div class="cp-mode-chip ${m.key===mode?'active':''}" id="cpMode_${m.key}"
+                onclick="cpSetMode(${d.id},'${m.key}')">
+                <span class="mode-emoji">${m.emoji}</span>${m.label}
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="cp-section">
+          <div class="cp-section-title">Quick Temperature</div>
+          <div class="cp-speed-row">
+            ${[18,20,22,24,26].map(t => `
+              <button class="cp-speed-btn ${temp===t?'active':''}" id="cpTBtn_${t}"
+                onclick="cpSetTempQuick(${d.id},${t})">
+                ${t}°
+              </button>`).join('')}
+          </div>
+        </div>`;
+    } else if (d.type === 'Fridge') {
+      const temp = d.state?.temperature ?? 4;
+      body += `
+        <div class="cp-section">
+          <div class="cp-section-title">Temperature</div>
+          <div class="cp-temp-control">
+            <button class="cp-step-btn" onclick="cpStepFridge(${d.id},-1)">−</button>
+            <div class="cp-temp-big" id="cpFridgeTmp">${temp}<span>°C</span></div>
+            <button class="cp-step-btn" onclick="cpStepFridge(${d.id},+1)">+</button>
+          </div>
+        </div>
+        <div class="cp-section">
+          <div class="cp-section-title">Status Info</div>
+          <div class="cp-info-grid">
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Compressor</div>
+              <div class="cp-info-chip-val good">Running</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Door</div>
+              <div class="cp-info-chip-val good">Closed</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Defrost</div>
+              <div class="cp-info-chip-val">Auto</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Energy</div>
+              <div class="cp-info-chip-val good">Eco</div>
+            </div>
+          </div>
+        </div>`;
+    } else if (d.type === 'Water Purifier') {
+      const fh = d.state?.filterHealth ?? 80;
+      const fClass = fh > 60 ? 'good' : fh > 30 ? 'warn' : 'bad';
+      body += `
+        <div class="cp-section">
+          <div class="cp-section-title">Filter Health</div>
+          <div class="cp-temp-control" style="justify-content:flex-start;gap:16px;">
+            <div style="font-size:48px;font-weight:800;color:${fh>60?'var(--online)':fh>30?'#f59e0b':'var(--red)'};">${fh}<span style="font-size:22px;color:var(--muted);font-weight:500">%</span></div>
+            <div style="flex:1;">
+              <div class="cp-filter-track" style="height:14px;">
+                <div class="cp-filter-fill ${fClass}" style="width:${fh}%"></div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                ${
+                  fh > 60
+                    ? 'Filter is healthy'
+                    : fh > 30
+                      ? 'Filter needs attention soon'
+                      : 'Replace filter soon'
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cp-section">
+          <div class="cp-section-title">Status Info</div>
+          <div class="cp-info-grid">
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Purifying</div>
+              <div class="cp-info-chip-val good">Active</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">TDS Level</div>
+              <div class="cp-info-chip-val good">42 ppm</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">UV Lamp</div>
+              <div class="cp-info-chip-val good">OK</div>
+            </div>
+            <div class="cp-info-chip">
+              <div class="cp-info-chip-label">Tank</div>
+              <div class="cp-info-chip-val">75% Full</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div>
+        <div class="cp-header">
+          <div class="cp-icon">${icon}</div>
+          <div class="cp-info">
+            <div class="cp-name">${d.name}</div>
+            <div class="cp-meta">KNX · ${d.type} · 🏠 ${d.room || 'Unassigned'}</div>
+            <div style="margin-top:6px;">
+              <span class="status-badge ${isOnline?'online':'offline'}" style="display:inline-flex;">
+                <span class="status-dot"></span>${d.status}
+              </span>
+            </div>
+          </div>
+          <button class="cp-close" onclick="closeControlPanel()">✕</button>
+        </div>
+        ${body}
+      </div>
+    `;
   }
 
-  async function changeACTemp(deviceId, delta) {
+  // Control Panel commands
+  async function cpCmd(deviceId, key, value) {
+    await API.sendCommand(deviceId, key, value);
+  }
+
+  async function cpTogglePower(deviceId, on) {
+    await API.sendCommand(deviceId, 'power', on);
+    showToast(on ? '✅ Turned ON' : '⭕ Turned OFF');
+    // Refresh panel
     const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
     const d = devices.find(x => x.id === deviceId);
-    const current = (d && d.state && d.state.temperature) || 24;
-    const target = current + delta;
-    const res = await API.sendCommand(deviceId, 'temperature', target);
-    if (res.success) showToast('🌡️ Temperature updated');
-    renderDashboard();
+    if (d) document.getElementById('controlPanel').innerHTML = buildControlPanel(d);
   }
 
-  async function setACMode(deviceId, mode) {
-    const res = await API.sendCommand(deviceId, 'mode', mode);
-    if (res.success) showToast('🔁 Mode updated');
-    renderDashboard();
+  async function cpSetSpeed(deviceId, speed) {
+    await API.sendCommand(deviceId, 'speed', speed);
+    document.getElementById('cpSpSlider').value = speed;
+    document.getElementById('cpSpVal').textContent = speed;
+    document.querySelectorAll('[id^="cpSpdBtn_"]').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('cpSpdBtn_' + speed);
+    if (btn) btn.classList.add('active');
+    showToast('🌀 Speed set to ' + speed);
   }
 
-  async function changeTemp(deviceId, key, delta) {
+  async function cpStepTemp(deviceId, delta) {
     const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
-    const d = devices.find(x => x.id === deviceId);
-    const current = (d && d.state && d.state[key]) || 0;
-    const target = current + delta;
-    const res = await API.sendCommand(deviceId, key, target);
-    if (res.success) showToast('✅ Value updated');
-    renderDashboard();
+    const dev = devices.find(d => d.id === deviceId);
+    let t = (dev?.state?.temperature ?? 24) + delta;
+    t = Math.min(30, Math.max(16, t));
+    await API.sendCommand(deviceId, 'temperature', t);
+    const el = document.getElementById('cpTempBig');
+    if (el) el.innerHTML = t + '<span>°C</span>';
+    document.querySelectorAll('[id^="cpTBtn_"]').forEach(b => b.classList.remove('active'));
+    const q = document.getElementById('cpTBtn_' + t);
+    if (q) q.classList.add('active');
+    showToast('🌡️ Set to ' + t + '°C');
   }
 
-  function updateLabel(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+  async function cpSetTempQuick(deviceId, temp) {
+    await API.sendCommand(deviceId, 'temperature', temp);
+    const el = document.getElementById('cpTempBig');
+    if (el) el.innerHTML = temp + '<span>°C</span>';
+    document.querySelectorAll('[id^="cpTBtn_"]').forEach(b => b.classList.remove('active'));
+    const q = document.getElementById('cpTBtn_' + temp);
+    if (q) q.classList.add('active');
+    showToast('🌡️ Set to ' + temp + '°C');
+  }
+
+  async function cpSetMode(deviceId, mode) {
+    await API.sendCommand(deviceId, 'mode', mode);
+    document.querySelectorAll('[id^="cpMode_"]').forEach(b => b.classList.remove('active'));
+    const el = document.getElementById('cpMode_' + mode);
+    if (el) el.classList.add('active');
+    showToast('❄️ Mode: ' + mode);
+  }
+
+  async function cpStepFridge(deviceId, delta) {
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
+    const dev = devices.find(d => d.id === deviceId);
+    let t = (dev?.state?.temperature ?? 4) + delta;
+    t = Math.min(8, Math.max(1, t));
+    await API.sendCommand(deviceId, 'temperature', t);
+    const el = document.getElementById('cpFridgeTmp');
+    if (el) el.innerHTML = t + '<span>°C</span>';
+    showToast('🧊 Set to ' + t + '°C');
+  }
+
+  // ===========================
+  // ADD / FORGET
+  // ===========================
+
+  function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+    ['newDeviceName','newDeviceType','newDeviceRoom'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+    });
+    updateModalPreview();
+  }
+
+  function updateModalPreview() {
+    const type = document.getElementById('newDeviceType').value;
+    const name = document.getElementById('newDeviceName').value;
+    const room = document.getElementById('newDeviceRoom').value;
+    document.getElementById('mPreviewIcon').textContent = ICONS[type] || '📦';
+    document.getElementById('mPreviewName').textContent = name || type || 'Device name';
+    document.getElementById('mPreviewType').textContent = type ? `KNX · ${type}${room ? ' · ' + room : ''}` : '—';
+  }
 
   async function submitAddDevice() {
     const name = document.getElementById('newDeviceName').value.trim();
@@ -717,27 +1230,11 @@
     else showToast('❌ Failed to add device');
   }
 
-  function openAddModal() { document.getElementById('addModal').classList.add('open'); }
-  function closeAddModal() {
-    document.getElementById('addModal').classList.remove('open');
-    ['newDeviceName','newDeviceType','newDeviceRoom'].forEach(id => document.getElementById(id).value = '');
-    updateModalPreview();
-  }
-
-  function updateModalPreview() {
-    const type = document.getElementById('newDeviceType').value;
-    const name = document.getElementById('newDeviceName').value;
-    const room = document.getElementById('newDeviceRoom').value;
-    document.getElementById('mPreviewIcon').textContent = ICONS[type]||'📦';
-    document.getElementById('mPreviewName').textContent = name||type||'Device name';
-    document.getElementById('mPreviewType').textContent = type?`KNX · ${type}${room?' · '+room:''}` : '—';
-  }
-
   let pendingForgetId = null;
 
   function askForget(id) {
     pendingForgetId = id;
-    const devices = JSON.parse(localStorage.getItem('knx_devices')||'[]');
+    const devices = JSON.parse(localStorage.getItem('knx_devices') || '[]');
     const d = devices.find(d => d.id === id);
     if (d) document.getElementById('confirmMsg').textContent = `Remove "${d.name}" from your dashboard?`;
     document.getElementById('confirmOverlay').classList.add('open');
@@ -753,43 +1250,13 @@
 
   document.getElementById('addModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAddModal(); });
   document.getElementById('confirmOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(); });
+  document.getElementById('controlOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeControlPanel(); });
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2500);
   }
-
-  // Keyboard handling: press Enter to submit Add Device modal or confirm Forget
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    const addModal = document.getElementById('addModal');
-    const confirmOverlay = document.getElementById('confirmOverlay');
-    const active = document.activeElement;
-
-    // If add modal is open, submit when Enter is pressed while focused on its inputs
-    if (addModal && addModal.classList.contains('open')) {
-      // ignore Enter while focus is on buttons that should handle their own behaviour
-      if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'BUTTON')) {
-        e.preventDefault();
-        submitAddDevice();
-      }
-      return;
-    }
-
-    // If confirm dialog is open, pressing Enter confirms
-    if (confirmOverlay && confirmOverlay.classList.contains('open')) {
-      e.preventDefault();
-      confirmForget();
-      return;
-    }
-
-    // For device controls: allow Enter to toggle focused checkbox or click focused button
-    if (active && active.closest && active.closest('.device-card')) {
-      if (active.type === 'checkbox') { e.preventDefault(); active.click(); }
-      else if (active.tagName === 'BUTTON') { e.preventDefault(); active.click(); }
-    }
-  });
 
   renderDashboard();
 </script>

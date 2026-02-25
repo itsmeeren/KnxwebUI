@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>KNX Control — Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>if(localStorage.getItem('knx_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,6 +20,20 @@
     --muted: #888;
     --border: #e0e0e0;
     --radius: 14px;
+    --surface: #ffffff;
+  }
+
+  [data-theme="dark"] {
+    --red: #ff2233;
+    --red-dark: #E3000F;
+    --red-light: #ff4455;
+    --red-pale: #2a1015;
+    --white: #1a1a1f;
+    --gray: #111114;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --border: #2e2e38;
+    --surface: #1e1e24;
   }
 
   body {
@@ -27,6 +42,7 @@
     min-height: 100vh;
     display: flex;
     align-items: stretch;
+    transition: background 0.3s;
   }
 
   /* LEFT PANEL */
@@ -132,7 +148,7 @@
   .right-panel {
     width: 480px;
     flex-shrink: 0;
-    background: var(--white);
+    background: var(--surface);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -182,7 +198,7 @@
 
   .input-wrapper input:focus {
     border-color: var(--red);
-    background: var(--white);
+    background: var(--surface);
   }
 
   .input-icon {
@@ -289,7 +305,7 @@
 
   .api-key-input-wrap input {
     width: 100%;
-    background: var(--white);
+    background: var(--surface);
     border: 1.5px solid rgba(227,0,15,0.2);
     border-radius: 10px;
     font-family: 'Poppins', sans-serif;
@@ -311,7 +327,7 @@
   }
 
   .error-msg {
-    background: #fff0f1;
+    background: var(--red-pale);
     border: 1px solid rgba(227,0,15,0.25);
     border-radius: 10px;
     padding: 10px 14px;
@@ -330,6 +346,17 @@
     line-height: 1.6;
   }
 
+  .login-theme-btn {
+    position: fixed; top: 16px; right: 16px;
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    font-size: 18px; cursor: pointer; z-index: 99;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .login-theme-btn:hover { transform: rotate(15deg) scale(1.1); }
+
   @media (max-width: 800px) {
     body { flex-direction: column; }
     .left-panel { padding: 48px 24px; flex: none; }
@@ -342,6 +369,7 @@
 <body>
 
 <!-- LEFT PANEL -->
+<button class="login-theme-btn" id="loginThemeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
 <div class="left-panel">
   <div class="brand">
     <div class="brand-logo">⚡</div>
@@ -475,6 +503,28 @@
     el.textContent = '❌ ' + msg;
     el.style.display = 'block';
   }
+
+  // DARK MODE
+  const _html = document.documentElement;
+  const _btn = document.getElementById('loginThemeBtn');
+
+  function applyTheme(dark) {
+    if (dark) {
+      _html.setAttribute('data-theme', 'dark');
+      _btn.textContent = '☀️';
+    } else {
+      _html.removeAttribute('data-theme');
+      _btn.textContent = '🌙';
+    }
+  }
+
+  function toggleTheme() {
+    const isDark = _html.getAttribute('data-theme') === 'dark';
+    localStorage.setItem('knx_theme', isDark ? 'light' : 'dark');
+    applyTheme(!isDark);
+  }
+
+  applyTheme(localStorage.getItem('knx_theme') === 'dark');
 </script>
 </body>
 </html>
