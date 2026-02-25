@@ -76,7 +76,7 @@
 
   .user-avatar {
     width: 28px; height: 28px; border-radius: 50%;
-    background: white; color: var(--red);
+    background: var(--white); color: var(--red);
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: 800;
   }
@@ -179,7 +179,7 @@
     display: flex; align-items: center; justify-content: center; transition: all 0.2s;
   }
 
-  .forget-btn:hover { background: #fff0f1; border-color: rgba(227,0,15,0.2); color: var(--red); }
+  .forget-btn:hover { background: var(--red-pale); border-color: rgba(227,0,15,0.2); color: var(--red); }
 
   .device-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
   .device-type { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -204,7 +204,7 @@
   .toggle { position: relative; width: 40px; height: 22px; }
   .toggle input { opacity: 0; width: 0; height: 0; }
   .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.3s; }
-  .toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.3s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; background: var(--white); border-radius: 50%; top: 3px; left: 3px; transition: transform 0.3s; box-shadow: 0 1px 6px rgba(0,0,0,0.12); }
   .toggle input:checked + .toggle-slider { background: var(--red); }
   .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
   .toggle input:disabled + .toggle-slider { opacity: 0.4; cursor: not-allowed; }
@@ -228,7 +228,7 @@
   .modal-group { margin-bottom: 16px; }
   .modal-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 7px; }
   .modal-group input, .modal-group select { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; color: var(--text); padding: 12px 14px; outline: none; transition: border-color 0.2s; appearance: none; }
-  .modal-group input:focus, .modal-group select:focus { border-color: var(--red); background: white; }
+  .modal-group input:focus, .modal-group select:focus { border-color: var(--red); background: var(--white); }
   .modal-preview { background: var(--red-pale); border: 1px solid rgba(227,0,15,0.15); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
   .modal-preview-icon { font-size: 28px; }
   .modal-preview-name { font-weight: 700; font-size: 15px; }
@@ -240,7 +240,7 @@
   /* CONFIRM */
   .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .confirm-overlay.open { opacity: 1; pointer-events: all; }
-  .confirm-box { background: white; border-radius: 20px; padding: 32px; max-width: 340px; width: 90%; text-align: center; transform: scale(0.9); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); }
+  .confirm-box { background: var(--white); border-radius: 20px; padding: 32px; max-width: 340px; width: 90%; text-align: center; transform: scale(0.9); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); }
   .confirm-overlay.open .confirm-box { transform: scale(1); }
   .confirm-icon { font-size: 40px; margin-bottom: 12px; }
   .confirm-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
@@ -280,12 +280,48 @@
     color: var(--text);
   }
 
+  /* Ensure form controls and small surfaces use the dark surface value */
+  body.dark input,
+  body.dark select,
+  body.dark textarea,
+  body.dark button {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+
+  /* Device cards use the dark surface (not literal white/transparent overlays) */
+  body.dark .device-card {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  /* Range thumb and toggle knob: ensure contrast on dark backgrounds */
+  body.dark .device-card input[type="range"]::-webkit-slider-thumb {
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    border: 3px solid var(--red);
+  }
+
+  body.dark .toggle-slider::before {
+    background: var(--surface);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.6);
+  }
+
+  /* Modal, confirm and preview areas should use surface explicitly */
+  body.dark .modal,
+  body.dark .confirm-box,
+  body.dark .modal-preview {
+    background: var(--white);
+    color: var(--text);
+  }
+
   /* Controls styling inside device cards */
   .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
   .device-card .toggle { transform: scale(1.05); }
   .device-card input[type="range"] { -webkit-appearance:none; width:100%; height:8px; border-radius:8px; background: linear-gradient(90deg,var(--red) 0%, rgba(0,0,0,0.08) 100%); outline:none; }
   .device-card input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--white); box-shadow:0 2px 6px rgba(0,0,0,0.12); border:3px solid var(--red); cursor:pointer; }
-  .device-card select { background: transparent; border:1px solid var(--border); padding:8px 10px; border-radius:10px; color:var(--text); transition:box-shadow .12s, border-color .12s; }
+  .device-card select { background: var(--surface); border:1px solid var(--border); padding:8px 10px; border-radius:10px; color:var(--text); transition:box-shadow .12s, border-color .12s; appearance: none; -webkit-appearance: none; }
   .device-card button { background: transparent; border: 1px solid var(--border); padding:8px 10px; border-radius:10px; cursor:pointer; color:var(--text); transition: background .12s, transform .06s, border-color .12s, box-shadow .12s; }
   .device-card button:hover { background: var(--red-pale); border-color: rgba(227,0,15,0.14); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
   .device-card .control-row { display:flex; align-items:center; gap:10px; margin-top:12px; }
@@ -293,10 +329,67 @@
   .device-card .control-pill { padding:6px 10px; border-radius:999px; background: var(--red-pale); border:1px solid var(--border); }
   /* Slightly stronger appearance for small +/- controls */
   .device-card button { min-width:40px; padding:6px 10px; font-weight:700; }
+  /* Ensure dynamic numeric/value elements are visible in dark mode */
+  .device-card .control-value,
+  .device-card span[id^="ac-temp-"],
+  .device-card span[id^="fridge-temp-"],
+  .device-card span[id^="brightness-"],
+  .device-card strong[id^="filter-"] {
+    color: var(--text);
+    background: transparent;
+  }
+  /* Make small +/- buttons match theme and not appear pure white */
+  .device-card button { background: transparent; }
+  .device-card button:disabled { opacity: 0.45; }
   /* Dark-mode tweaks to keep contrast while preserving brand red */
   body.dark .device-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-color: var(--border); }
-  body.dark .device-card button { color: var(--text); border-color: rgba(255,255,255,0.04); }
+  body.dark .device-card button { color: var(--text) !important; border-color: rgba(255,255,255,0.04) !important; background: var(--surface) !important; }
   body.dark .device-card button:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+
+  /* Strong overrides for any remaining white text/background in device cards */
+  .device-card span[id^="ac-temp-"],
+  .device-card span[id^="fridge-temp-"],
+  .device-card span[id^="brightness-"],
+  .device-card strong[id^="filter-"],
+  .device-card .control-value,
+  .device-card .modal-preview-name,
+  .device-card .modal-preview-type,
+  .device-card .device-name,
+  .device-card .device-type,
+  .device-card .device-room {
+    color: var(--text) !important;
+    background: transparent !important;
+  }
+
+  /* Make select options readable */
+  .device-card select, .device-card select option {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+  }
+  /* Force all interactive controls inside device cards to use the theme surface/text
+     so changing settings doesn't show an out-of-place white box in dark mode. */
+  .device-card input,
+  .device-card select,
+  .device-card textarea,
+  .device-card button,
+  .device-card option,
+  .device-card .toggle-slider,
+  .device-card .toggle-slider::before,
+  .device-card .modal-preview,
+  .device-card .control-pill {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+
+  /* Very specific: some inline-styled small buttons (±) render white on some browsers.
+     Make them blend with theme and keep contrast. */
+  .device-card > .control-row button,
+  .device-card button[onclick] {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
   .logout-btn { font-size:13px; }
 </style>
 </head>
